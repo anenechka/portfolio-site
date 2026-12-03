@@ -1,0 +1,2 @@
+import{__esmMin as e}from"./rolldown-runtime.B5hwLKct.mjs";function t(e,t){return{description:`Создаю сайты, рисую иллюстрации, веду творческий блог, люблю фонк и котов. `,favicon:`https://framerusercontent.com/assets/tAe4qBpHJGxzvjKkmzHpqIwPDfI.png`,robots:`max-image-preview:large`,title:`Анна Ревва, UX/UI-дизайнер`}}var n=e((()=>{}));export{n as init_siteMetadata,t as metadata};
+//# sourceMappingURL=shared-lib.CSBYcGwQ.mjs.map
