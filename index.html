@@ -666,29 +666,48 @@ a.framer-o5z14d,
 a.framer-m2dwey,
 a.framer-qfo96f {
   cursor: pointer;
-  text-decoration: none;
+  text-decoration: none !important;
   color: inherit;
-  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  transform-origin: center center;
+  transition: transform 280ms cubic-bezier(.2,.8,.2,1), box-shadow 280ms ease !important;
+}
+a.framer-qfo96f,
+a.framer-qfo96f:hover,
+a.framer-qfo96f .framer-text {
+  text-decoration: none !important;
 }
 @media (hover: hover) {
   a.framer-o5z14d:hover,
   a.framer-m2dwey:hover,
   a.framer-qfo96f:hover {
-    transform: translateY(-2px);
-    background-color: #3c3c44 !important;
-    box-shadow: 0 8px 22px rgba(90, 79, 255, 0.28);
+    transform: scale(0.95) !important;
+    box-shadow: 0 0 20px 0 rgba(90, 79, 255, 0.2) !important;
   }
-}
-a.framer-o5z14d:active,
-a.framer-m2dwey:active,
-a.framer-qfo96f:active {
-  transform: translateY(0);
 }
 a.framer-o5z14d:focus-visible,
 a.framer-m2dwey:focus-visible,
 a.framer-qfo96f:focus-visible {
   outline: 2px solid #8b83ff;
   outline-offset: 3px;
+}
+</style>
+<style data-project-card-hover>
+a.framer-1dcx2rb,
+a.framer-yrvikz,
+a.framer-1ljw1uz,
+a.framer-1rkltmj,
+a.framer-1uzsm7k {
+  transform-origin: center center;
+  transition: transform 280ms cubic-bezier(.2,.8,.2,1) !important;
+}
+@media (hover: hover) {
+  a.framer-1dcx2rb:hover,
+  a.framer-yrvikz:hover,
+  a.framer-1ljw1uz:hover,
+  a.framer-1rkltmj:hover,
+  a.framer-1uzsm7k:hover {
+    transform: scale(0.95) !important;
+  }
 }
 </style>
 </head>
