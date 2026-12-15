@@ -768,24 +768,23 @@ html[data-theme="light"] .framer-OeGc0 .framer-1kxgiks, html[data-theme="light"]
 (() => {
   const paint = () => {
     const light = document.documentElement.getAttribute('data-theme') === 'light';
-    const view = document.querySelector('a[href*="anenechka.github.io/CV"]');
-    const file = document.querySelector('a[download]');
-    const paintLink = (link, bg, fg) => {
-      if (!link) return;
-      link.style.setProperty('background-color', bg, 'important');
-      link.style.setProperty('opacity', '1', 'important');
-      link.style.setProperty('visibility', 'visible', 'important');
-      link.style.setProperty('border-color', 'transparent', 'important');
-      link.querySelectorAll('.framer-text').forEach((text) => {
-        text.style.setProperty('color', fg, 'important');
-        text.style.setProperty('-webkit-text-fill-color', fg, 'important');
-      });
-    };
+    const links = [...document.querySelectorAll('a')];
+    const view = links.find((a) => (a.textContent || '').includes('Смотреть резюме'));
     if (!view) return;
+    let file = document.querySelector('a[download]') || links.find((a) => (a.textContent || '').includes('Скачать резюме'));
+    if (!file) {
+      file = document.createElement('a');
+      file.href = '/files/resume.pdf';
+      file.setAttribute('download', 'Ревва_Анна_UX_UI_дизайнер.pdf');
+      file.className = 'hero-download-fixed';
+      file.innerHTML = '<span class="framer-text">Скачать резюме</span>';
+      view.insertAdjacentElement('afterend', file);
+    }
     const row = view.parentElement;
     if (row) {
       row.style.setProperty('display', 'flex', 'important');
       row.style.setProperty('flex-flow', 'row wrap', 'important');
+      row.style.setProperty('align-items', 'center', 'important');
       row.style.setProperty('gap', '12px', 'important');
       row.style.setProperty('width', '100%', 'important');
       row.style.setProperty('overflow', 'visible', 'important');
@@ -795,12 +794,33 @@ html[data-theme="light"] .framer-OeGc0 .framer-1kxgiks, html[data-theme="light"]
     for (let i = 0; i < 6 && node && node !== document.body; i += 1, node = node.parentElement) {
       node.style.setProperty('overflow', 'visible', 'important');
     }
+    const paintLink = (link, bg, fg) => {
+      if (!link) return;
+      link.style.setProperty('background-color', bg, 'important');
+      link.style.setProperty('color', fg, 'important');
+      link.style.setProperty('opacity', '1', 'important');
+      link.style.setProperty('visibility', 'visible', 'important');
+      link.style.setProperty('border-color', 'transparent', 'important');
+      link.style.setProperty('text-decoration', 'none', 'important');
+      link.style.setProperty('border-radius', '40px', 'important');
+      link.style.setProperty('padding', '18px 28px', 'important');
+      link.querySelectorAll('.framer-text, p, span').forEach((text) => {
+        text.style.setProperty('color', fg, 'important');
+        text.style.setProperty('-webkit-text-fill-color', fg, 'important');
+      });
+    };
     paintLink(view, '#5a4fff', '#ffffff');
     paintLink(file, light ? '#16161a' : '#f1f1f1', light ? '#ffffff' : '#16161a');
     const viewIcon = document.getElementById('svg2123474438_371');
     if (viewIcon) viewIcon.querySelectorAll('[stroke]').forEach((el) => el.setAttribute('stroke', '#ffffff'));
     const fileIcon = document.getElementById('svg-resume-download');
     if (fileIcon) fileIcon.querySelectorAll('[stroke]').forEach((el) => el.setAttribute('stroke', light ? '#ffffff' : '#16161a'));
+    document.querySelectorAll('a[href="./"], a[href="/"], a[href="index.html"], a[href="../index.html"]').forEach((a) => {
+      if (!(a.textContent || '').trim() && !a.getAttribute('aria-label')) a.setAttribute('aria-label', 'Главная');
+    });
+    document.querySelectorAll('a[href="./projects"], a[href="/projects"], a[href="projects.html"], a[href="../projects.html"]').forEach((a) => {
+      if (!(a.textContent || '').trim() && !a.getAttribute('aria-label')) a.setAttribute('aria-label', 'Проекты');
+    });
   };
   const boot = () => {
     paint();
@@ -816,14 +836,11 @@ html[data-theme="light"] .framer-OeGc0 .framer-1kxgiks, html[data-theme="light"]
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-theme']
+      attributeFilter: ['data-theme', 'href', 'class']
     });
-    document.addEventListener('click', () => {
-      [80, 300, 800, 1600].forEach((ms) => setTimeout(paint, ms));
-    }, true);
-    window.addEventListener('popstate', () => {
-      [80, 300, 800].forEach((ms) => setTimeout(paint, ms));
-    });
+    const burst = () => [80, 250, 700, 1400, 2500, 4000].forEach((ms) => setTimeout(paint, ms));
+    document.addEventListener('click', burst, true);
+    window.addEventListener('popstate', burst);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
