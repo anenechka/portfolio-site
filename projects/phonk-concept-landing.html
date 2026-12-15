@@ -805,6 +805,41 @@ html[data-theme="light"] .framer-8b2oa .framer-text { color: #f1f1f1 !important;
       const light = document.documentElement.getAttribute('data-theme') === 'light';
       clearRepair();
       paintIcons(light);
+      const view = document.querySelector('a[href*="anenechka.github.io/CV"]');
+      const file = document.querySelector('a[download]');
+      if (view) {
+        const row = view.parentElement;
+        if (row) {
+          row.style.setProperty('display', 'flex', 'important');
+          row.style.setProperty('flex-flow', 'row wrap', 'important');
+          row.style.setProperty('gap', '12px', 'important');
+          row.style.setProperty('width', '100%', 'important');
+          row.style.setProperty('overflow', 'visible', 'important');
+          row.style.setProperty('height', 'auto', 'important');
+          let node = row;
+          for (let i = 0; i < 5 && node; i += 1, node = node.parentElement) {
+            node.style.setProperty('overflow', 'visible', 'important');
+            if (i > 0 && i < 4) node.style.setProperty('height', 'auto', 'important');
+          }
+        }
+        const paintLink = (link, bg, fg) => {
+          if (!link) return;
+          link.style.setProperty('background-color', bg, 'important');
+          link.style.setProperty('opacity', '1', 'important');
+          link.style.setProperty('visibility', 'visible', 'important');
+          link.style.setProperty('border-color', 'transparent', 'important');
+          link.querySelectorAll('.framer-text').forEach((text) => {
+            text.style.setProperty('color', fg, 'important');
+            text.style.setProperty('-webkit-text-fill-color', fg, 'important');
+          });
+        };
+        paintLink(view, '#5a4fff', '#ffffff');
+        paintLink(file, light ? '#16161a' : '#f1f1f1', light ? '#ffffff' : '#16161a');
+        const viewIcon = document.getElementById('svg2123474438_371');
+        if (viewIcon) viewIcon.querySelectorAll('[stroke]').forEach((node) => node.setAttribute('stroke', '#ffffff'));
+        const fileIcon = document.getElementById('svg-resume-download');
+        if (fileIcon) fileIcon.querySelectorAll('[stroke]').forEach((node) => node.setAttribute('stroke', light ? '#ffffff' : '#16161a'));
+      }
       if (!light) return;
       const path = location.pathname;
       if (!(path.includes('sigma') || path.includes('landing-edtech'))) return;
