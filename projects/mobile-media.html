@@ -906,12 +906,6 @@ html[data-theme="light"] .framer-hf6vc .framer-1e69bx2, html[data-theme="light"]
       repair();
     });
   }
-  const caseStudy = location.pathname.includes('sigma') || location.pathname.includes('landing-edtech');
-  if (caseStudy && document.body) {
-    const observer = new MutationObserver(() => { if (!lock) repair(); });
-    observer.observe(document.body, { attributes: true, attributeFilter: ['style', 'class'], subtree: true, childList: true });
-    setTimeout(() => observer.disconnect(), 12000);
-  }
 })();
 </script>
 
