@@ -708,8 +708,9 @@ html[data-theme="light"] .portfolio-view-button [style*="241, 241, 241"] {
 }
 
 /* page-surfaces */
-html[data-theme="light"] .framer-body-jI2Ohon4c-framer-3W3js { background: #f1f1f1 !important; background-color: #f1f1f1 !important; }
-html[data-theme="light"] .framer-3W3js.framer-1hvsuhb { background: #f1f1f1 !important; background-color: #f1f1f1 !important; }
+html[data-theme="light"] body.framer-body-jI2Ohon4c-framer-3W3js,
+html[data-theme="light"] .framer-3W3js.framer-1hvsuhb,
+html[data-theme="light"] body.framer-body-jI2Ohon4c-framer-3W3js [data-framer-root] { background: #030202 !important; background-color: #030202 !important; }
 html[data-theme="light"] .framer-8b2oa .framer-text { color: #f1f1f1 !important; -webkit-text-fill-color: #f1f1f1 !important; --framer-text-color: #f1f1f1 !important; }
 
 #project-back {
@@ -717,27 +718,24 @@ html[data-theme="light"] .framer-8b2oa .framer-text { color: #f1f1f1 !important;
   top: 16px;
   left: 16px;
   z-index: 2147483000;
-  height: 2.5rem;
+  height: 2.75rem;
   display: inline-flex;
   align-items: center;
-  padding: 0 14px;
+  padding: 0 16px;
+  border: 0;
   border-radius: 999px;
-  border: 1px solid rgba(241, 241, 241, 0.18);
-  background: rgba(17, 17, 18, 0.55);
-  color: #f1f1f1;
+  background: #5a4fff;
+  color: #ffffff;
   text-decoration: none;
-  font: 600 14px/1 Manrope, Inter, sans-serif;
-  backdrop-filter: blur(14px);
+  font: 600 15px/1 Manrope, Inter, sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
-html[data-theme="light"] #project-back {
-  border-color: rgba(17, 17, 18, 0.14);
-  background: rgba(255, 255, 255, 0.92);
-  color: #16161a;
-}
+#project-back:hover { background: #473ce6; }
+#project-back:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
 </style>
 </head>
 <body class="framer-body-jI2Ohon4c-framer-3W3js">
-<button id="theme-toggle" type="button" aria-label="Включить светлую тему"></button><a id="project-back" href="../projects.html">Все проекты</a>
+<button id="theme-toggle" type="button" aria-label="Включить светлую тему"></button><a id="project-back" href="../projects.html" aria-label="Все проекты">← Все проекты</a>
 <script>
 (() => {
   const key = 'anna-revva-theme';
@@ -748,15 +746,27 @@ html[data-theme="light"] #project-back {
   const moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>';
   const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
   const updateToggle = (isDark) => {
+    if (!toggle) return;
     toggle.innerHTML = isDark ? sun : moon;
     toggle.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
   };
-  const lum = (color) => {
+  const lumOf = (color) => {
     const m = String(color).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
     if (!m) return null;
     const a = m[4] == null ? 1 : parseFloat(m[4]);
     if (a < 0.45) return null;
     return 0.2126 * +m[1] + 0.7152 * +m[2] + 0.0722 * +m[3];
+  };
+  const iconSymbols = ['svg-resume-download', 'svg-1976379611_375'];
+  const paintIcons = (light) => {
+    iconSymbols.forEach((id) => {
+      const root = document.getElementById(id);
+      if (!root) return;
+      root.querySelectorAll('[stroke]').forEach((node) => {
+        if (!node.getAttribute('data-orig-stroke')) node.setAttribute('data-orig-stroke', node.getAttribute('stroke') || '#F1F1F1');
+        node.setAttribute('stroke', light ? '#16161a' : node.getAttribute('data-orig-stroke'));
+      });
+    });
   };
   const clearRepair = () => {
     document.querySelectorAll('[data-theme-bg]').forEach((el) => {
@@ -768,21 +778,41 @@ html[data-theme="light"] #project-back {
       el.style.removeProperty('-webkit-text-fill-color');
       el.removeAttribute('data-theme-fg');
     });
-    document.querySelectorAll('[data-orig-fill]').forEach((el) => {
-      el.setAttribute('fill', el.getAttribute('data-orig-fill'));
-    });
   };
+  const sample = (img, x, y) => {
+    if (!img.complete || !img.naturalWidth) return null;
+    const ir = img.getBoundingClientRect();
+    if (!ir.width || !ir.height) return null;
+    const canvas = sample.canvas || (sample.canvas = document.createElement('canvas'));
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    try {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.drawImage(img, ((x - ir.left) / ir.width) * img.naturalWidth, ((y - ir.top) / ir.height) * img.naturalHeight, 1, 1, 0, 0, 1, 1);
+      const pixel = ctx.getImageData(0, 0, 1, 1).data;
+      if (pixel[3] < 40) return null;
+      return 0.2126 * pixel[0] + 0.7152 * pixel[1] + 0.0722 * pixel[2];
+    } catch (e) {
+      return null;
+    }
+  };
+  let lock = false;
   const repair = () => {
-    const light = document.documentElement.getAttribute('data-theme') === 'light';
-    clearRepair();
-    if (!light) return;
-    const path = location.pathname;
-    if (path.includes('sigma') || path.includes('landing-edtech')) {
+    if (lock) return;
+    lock = true;
+    try {
+      const light = document.documentElement.getAttribute('data-theme') === 'light';
+      clearRepair();
+      paintIcons(light);
+      if (!light) return;
+      const path = location.pathname;
+      if (!(path.includes('sigma') || path.includes('landing-edtech'))) return;
       document.querySelectorAll('body *').forEach((el) => {
         if (el.closest('#theme-toggle, #project-back, .portfolio-view-button, svg, img, video')) return;
         const cs = getComputedStyle(el);
         if (cs.backgroundImage && cs.backgroundImage !== 'none') return;
-        const L = lum(cs.backgroundColor);
+        const L = lumOf(cs.backgroundColor);
         if (L == null || L > 88) return;
         const rect = el.getBoundingClientRect();
         if (rect.width < 28 || rect.height < 18) return;
@@ -790,43 +820,68 @@ html[data-theme="light"] #project-back {
         el.setAttribute('data-theme-bg', '1');
       });
       document.querySelectorAll('.framer-text').forEach((el) => {
-        let n = el;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return;
+        const x = rect.left + Math.min(rect.width / 2, 48);
+        const y = rect.top + Math.min(rect.height / 2, 16);
         let L = null;
-        let image = false;
-        while (n && n !== document.documentElement) {
-          const cs = getComputedStyle(n);
-          if (cs.backgroundImage && cs.backgroundImage !== 'none') { image = true; break; }
-          L = lum(cs.backgroundColor);
+        for (const img of document.images) {
+          const ir = img.getBoundingClientRect();
+          if (ir.width < 48 || ir.height < 48) continue;
+          if (x < ir.left || x > ir.right || y < ir.top || y > ir.bottom) continue;
+          L = sample(img, x, y);
           if (L != null) break;
-          n = n.parentElement;
+          L = 30;
+          break;
         }
-        if (image || (L != null && L < 90)) {
+        if (L == null) {
+          for (const video of document.querySelectorAll('video')) {
+            const vr = video.getBoundingClientRect();
+            if (vr.width < 48 || vr.height < 48) continue;
+            if (x < vr.left || x > vr.right || y < vr.top || y > vr.bottom) continue;
+            L = 20;
+            break;
+          }
+        }
+        if (L == null) {
+          let node = el;
+          while (node && node !== document.documentElement) {
+            const cs = getComputedStyle(node);
+            if (cs.backgroundImage && cs.backgroundImage !== 'none') { L = 0; break; }
+            const bg = lumOf(cs.backgroundColor);
+            if (bg != null) { L = bg; break; }
+            node = node.parentElement;
+          }
+        }
+        if (L != null && L < 150) {
           el.style.setProperty('color', '#f4f4f5', 'important');
           el.style.setProperty('-webkit-text-fill-color', '#f4f4f5', 'important');
           el.setAttribute('data-theme-fg', '1');
         }
       });
-    }
-    if (path.includes('phonk')) {
-      document.querySelectorAll('svg [fill]').forEach((el) => {
-        const fill = (el.getAttribute('fill') || '').toLowerCase();
-        if (!el.getAttribute('data-orig-fill')) el.setAttribute('data-orig-fill', el.getAttribute('fill'));
-        if (fill === '#73c7c3' || fill === '#b2fffb') el.setAttribute('fill', '#0b5c57');
-        else if (fill === '#fff' || fill === '#ffffff' || fill === 'white') el.setAttribute('fill', '#16161a');
-      });
+    } finally {
+      lock = false;
     }
   };
   updateToggle(dark);
   repair();
   window.addEventListener('load', repair);
-  [300, 1000, 2200].forEach((ms) => setTimeout(repair, ms));
-  toggle.addEventListener('click', () => {
-    const next = document.documentElement.getAttribute('data-theme') !== 'dark';
-    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
-    localStorage.setItem(key, next ? 'dark' : 'light');
-    updateToggle(next);
-    repair();
-  });
+  [400, 1200, 2500, 4500].forEach((ms) => setTimeout(repair, ms));
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') !== 'dark';
+      document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+      localStorage.setItem(key, next ? 'dark' : 'light');
+      updateToggle(next);
+      repair();
+    });
+  }
+  const caseStudy = location.pathname.includes('sigma') || location.pathname.includes('landing-edtech');
+  if (caseStudy && document.body) {
+    const observer = new MutationObserver(() => { if (!lock) repair(); });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['style', 'class'], subtree: true, childList: true });
+    setTimeout(() => observer.disconnect(), 12000);
+  }
 })();
 </script>
 
