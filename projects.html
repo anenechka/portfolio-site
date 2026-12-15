@@ -730,6 +730,71 @@ html[data-theme="light"] .framer-csNlo.framer-hvyn73 { background: #f1f1f1 !impo
 #project-back:hover { background: #473ce6; }
 #project-back:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
 </style>
+<script id="hero-buttons-fix">
+(() => {
+  const paint = () => {
+    const light = document.documentElement.getAttribute('data-theme') === 'light';
+    const view = document.querySelector('a[href*="anenechka.github.io/CV"]');
+    const file = document.querySelector('a[download]');
+    const paintLink = (link, bg, fg) => {
+      if (!link) return;
+      link.style.setProperty('background-color', bg, 'important');
+      link.style.setProperty('opacity', '1', 'important');
+      link.style.setProperty('visibility', 'visible', 'important');
+      link.style.setProperty('border-color', 'transparent', 'important');
+      link.querySelectorAll('.framer-text').forEach((text) => {
+        text.style.setProperty('color', fg, 'important');
+        text.style.setProperty('-webkit-text-fill-color', fg, 'important');
+      });
+    };
+    if (!view) return;
+    const row = view.parentElement;
+    if (row) {
+      row.style.setProperty('display', 'flex', 'important');
+      row.style.setProperty('flex-flow', 'row wrap', 'important');
+      row.style.setProperty('gap', '12px', 'important');
+      row.style.setProperty('width', '100%', 'important');
+      row.style.setProperty('overflow', 'visible', 'important');
+      row.style.setProperty('height', 'auto', 'important');
+    }
+    let node = row;
+    for (let i = 0; i < 6 && node && node !== document.body; i += 1, node = node.parentElement) {
+      node.style.setProperty('overflow', 'visible', 'important');
+    }
+    paintLink(view, '#5a4fff', '#ffffff');
+    paintLink(file, light ? '#16161a' : '#f1f1f1', light ? '#ffffff' : '#16161a');
+    const viewIcon = document.getElementById('svg2123474438_371');
+    if (viewIcon) viewIcon.querySelectorAll('[stroke]').forEach((el) => el.setAttribute('stroke', '#ffffff'));
+    const fileIcon = document.getElementById('svg-resume-download');
+    if (fileIcon) fileIcon.querySelectorAll('[stroke]').forEach((el) => el.setAttribute('stroke', light ? '#ffffff' : '#16161a'));
+  };
+  const boot = () => {
+    paint();
+    if (window.__heroButtonsWatch) return;
+    window.__heroButtonsWatch = true;
+    let queued = false;
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; paint(); });
+    };
+    new MutationObserver(schedule).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+    document.addEventListener('click', () => {
+      [80, 300, 800, 1600].forEach((ms) => setTimeout(paint, ms));
+    }, true);
+    window.addEventListener('popstate', () => {
+      [80, 300, 800].forEach((ms) => setTimeout(paint, ms));
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
 </head>
 <body>
 <button id="theme-toggle" type="button" aria-label="Включить светлую тему"></button>
