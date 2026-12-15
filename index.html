@@ -808,44 +808,42 @@ a.framer-1uzsm7k {
 </style>
 
 <style id="theme-toggle-styles">
-.theme-toggle {
+#theme-toggle {
   position: fixed;
   top: 16px;
   right: 16px;
-  z-index: 99999;
-  display: flex;
-  gap: 6px;
-  background: rgba(17, 17, 18, 0.75);
-  padding: 6px;
-  border-radius: 12px;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  font-family: Manrope, sans-serif;
-}
-.theme-toggle button {
-  background: #5a4fff;
-  color: #fff;
-  border: none;
-  padding: 8px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-.theme-toggle button:hover {
-  opacity: 0.85;
-  transform: translateY(-1px);
-}
-html[data-theme="light"] .theme-toggle {
-  background: rgba(241, 241, 241, 0.85);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-}
-html[data-theme="light"] .theme-toggle button {
-  background: #363540;
+  z-index: 2147483000;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(241, 241, 241, 0.18);
+  border-radius: 50%;
+  background: rgba(17, 17, 18, 0.55);
   color: #f1f1f1;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
-/* Light theme overrides */
+#theme-toggle:hover { transform: translateY(-1px); background: rgba(241, 241, 241, 0.12); }
+#theme-toggle:focus-visible { outline: 2px solid #5a4fff; outline-offset: 3px; }
+#theme-toggle svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-theme="light"] #theme-toggle {
+  border-color: rgba(17, 17, 18, 0.14);
+  background: rgba(255, 255, 255, 0.86);
+  color: #111112;
+}
+html[data-theme="light"] #theme-toggle:hover { background: #ececee; }
 html[data-theme="light"] body {
   background-color: #f1f1f1 !important;
   color: #111112 !important;
@@ -872,28 +870,30 @@ html[data-theme="light"] [style*="background:#111112"],
 html[data-theme="light"] [style*="background-color:rgb(32, 32, 36)"] {
   background-color: #f1f1f1 !important;
 }
-html[data-theme="light"] [style*="fill:rgba(0,0,0,1)"],
-html[data-theme="light"] svg {
-  /* keep some icons, but adjust if needed */
-}
 </style>
 </head>
 <body>
-<div class="theme-toggle" id="theme-toggle">
-  <button id="btn-light" type="button">☀️ Светлая</button>
-  <button id="btn-dark" type="button">🌙 Тёмная</button>
-</div>
+<button id="theme-toggle" type="button" aria-label="Включить светлую тему"></button>
 <script>
-(function() {
-  const html = document.documentElement;
-  const saved = localStorage.getItem('portfolio-theme') || 'dark';
-  html.setAttribute('data-theme', saved);
-  function applyTheme(theme) {
-    html.setAttribute('data-theme', theme);
-    localStorage.setItem('portfolio-theme', theme);
-  }
-  document.getElementById('btn-light').addEventListener('click', () => applyTheme('light'));
-  document.getElementById('btn-dark').addEventListener('click', () => applyTheme('dark'));
+(() => {
+  const key = 'anna-revva-theme';
+  const toggle = document.getElementById('theme-toggle');
+  const saved = localStorage.getItem(key) || localStorage.getItem('portfolio-theme');
+  const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  const moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>';
+  const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
+  const updateToggle = (isDark) => {
+    toggle.innerHTML = isDark ? sun : moon;
+    toggle.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
+  };
+  updateToggle(dark);
+  toggle.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') !== 'dark';
+    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+    localStorage.setItem(key, next ? 'dark' : 'light');
+    updateToggle(next);
+  });
 })();
 </script>
 
