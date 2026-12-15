@@ -744,20 +744,26 @@ html[data-theme="light"] .framer-csNlo.framer-hvyn73 { background: #f1f1f1 !impo
       file.setAttribute('download', 'Ревва_Анна_UX_UI_дизайнер.pdf');
       file.className = 'hero-download-fixed';
       file.innerHTML = '<span class="framer-text">Скачать резюме</span>';
-      view.insertAdjacentElement('afterend', file);
     }
-    const row = view.parentElement;
-    if (row) {
-      row.style.setProperty('display', 'flex', 'important');
-      row.style.setProperty('flex-flow', 'row wrap', 'important');
-      row.style.setProperty('align-items', 'center', 'important');
-      row.style.setProperty('gap', '12px', 'important');
-      row.style.setProperty('width', '100%', 'important');
-      row.style.setProperty('overflow', 'visible', 'important');
-      row.style.setProperty('height', 'auto', 'important');
+    let row = document.getElementById('hero-actions');
+    if (!row) {
+      row = document.createElement('div');
+      row.id = 'hero-actions';
+      view.insertAdjacentElement('afterend', row);
     }
-    let node = row;
-    for (let i = 0; i < 6 && node && node !== document.body; i += 1, node = node.parentElement) {
+    if (view.parentElement !== row) row.appendChild(view);
+    if (file.parentElement !== row) row.appendChild(file);
+    row.style.setProperty('display', 'flex', 'important');
+    row.style.setProperty('flex-flow', 'row wrap', 'important');
+    row.style.setProperty('justify-content', 'flex-start', 'important');
+    row.style.setProperty('align-items', 'center', 'important');
+    row.style.setProperty('gap', '12px', 'important');
+    row.style.setProperty('width', '100%', 'important');
+    row.style.setProperty('margin', '8px 0 0', 'important');
+    row.style.setProperty('position', 'relative', 'important');
+    row.style.setProperty('z-index', '2', 'important');
+    let node = row.parentElement;
+    for (let i = 0; i < 5 && node && node !== document.body; i += 1, node = node.parentElement) {
       node.style.setProperty('overflow', 'visible', 'important');
     }
     const paintLink = (link, bg, fg) => {
@@ -770,6 +776,7 @@ html[data-theme="light"] .framer-csNlo.framer-hvyn73 { background: #f1f1f1 !impo
       link.style.setProperty('text-decoration', 'none', 'important');
       link.style.setProperty('border-radius', '40px', 'important');
       link.style.setProperty('padding', '18px 28px', 'important');
+      link.style.setProperty('flex', 'none', 'important');
       link.querySelectorAll('.framer-text, p, span').forEach((text) => {
         text.style.setProperty('color', fg, 'important');
         text.style.setProperty('-webkit-text-fill-color', fg, 'important');
@@ -781,12 +788,6 @@ html[data-theme="light"] .framer-csNlo.framer-hvyn73 { background: #f1f1f1 !impo
     if (viewIcon) viewIcon.querySelectorAll('[stroke]').forEach((el) => el.setAttribute('stroke', '#ffffff'));
     const fileIcon = document.getElementById('svg-resume-download');
     if (fileIcon) fileIcon.querySelectorAll('[stroke]').forEach((el) => el.setAttribute('stroke', light ? '#ffffff' : '#16161a'));
-    document.querySelectorAll('a[href="./"], a[href="/"], a[href="index.html"], a[href="../index.html"]').forEach((a) => {
-      if (!(a.textContent || '').trim() && !a.getAttribute('aria-label')) a.setAttribute('aria-label', 'Главная');
-    });
-    document.querySelectorAll('a[href="./projects"], a[href="/projects"], a[href="projects.html"], a[href="../projects.html"]').forEach((a) => {
-      if (!(a.textContent || '').trim() && !a.getAttribute('aria-label')) a.setAttribute('aria-label', 'Проекты');
-    });
   };
   const boot = () => {
     paint();
@@ -802,7 +803,7 @@ html[data-theme="light"] .framer-csNlo.framer-hvyn73 { background: #f1f1f1 !impo
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-theme', 'href', 'class']
+      attributeFilter: ['data-theme']
     });
     const burst = () => [80, 250, 700, 1400, 2500, 4000].forEach((ms) => setTimeout(paint, ms));
     document.addEventListener('click', burst, true);
