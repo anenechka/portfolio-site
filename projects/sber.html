@@ -627,8 +627,96 @@ a.framer-qfo96f:focus-visible {
   outline-offset: 3px;
 }
 </style>
+<style id="theme-toggle-styles">
+#theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2147483000;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(241, 241, 241, 0.18);
+  border-radius: 50%;
+  background: rgba(17, 17, 18, 0.55);
+  color: #f1f1f1;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+#theme-toggle:hover { transform: translateY(-1px); background: rgba(241, 241, 241, 0.12); }
+#theme-toggle:focus-visible { outline: 2px solid #5a4fff; outline-offset: 3px; }
+#theme-toggle svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-theme="light"] #theme-toggle {
+  border-color: rgba(17, 17, 18, 0.14);
+  background: rgba(255, 255, 255, 0.86);
+  color: #111112;
+}
+html[data-theme="light"] #theme-toggle:hover { background: #ececee; }
+html[data-theme="light"] body {
+  background-color: #f1f1f1 !important;
+  color: #111112 !important;
+  --token-d30ad415-1ab4-4a89-b92f-1f1b415db471: #111112;
+  --token-066dcfa1-7c9f-437b-a3aa-4cf75f8e5d37: #f1f1f1;
+  --token-052bc887-27d3-4b70-9eba-ab36d9859bd8: #e8e8ea;
+  --token-fa1072bd-3f95-447a-8378-fda44e253337: #f1f1f1;
+  --token-c4c35ea0-d589-4c27-b212-32c2a80f2c40: #11111233;
+}
+html[data-theme="light"] .framer-text,
+html[data-theme="light"] [data-framer-component-type="RichTextContainer"] p,
+html[data-theme="light"] [data-framer-component-type="RichTextContainer"] span {
+  --framer-text-color: #111112 !important;
+  color: #111112 !important;
+}
+html[data-theme="light"] [style*="rgb(241, 241, 241)"],
+html[data-theme="light"] [style*="rgb(241,241,241)"] {
+  color: #111112 !important;
+  --framer-text-color: #111112 !important;
+}
+html[data-theme="light"] [style*="background-color:rgb(17, 17, 18)"],
+html[data-theme="light"] [style*="background-color:#111112"],
+html[data-theme="light"] [style*="background:#111112"],
+html[data-theme="light"] [style*="background-color:rgb(32, 32, 36)"] {
+  background-color: #f1f1f1 !important;
+}
+</style>
 </head>
 <body>
+<button id="theme-toggle" type="button" aria-label="Включить светлую тему"></button>
+<script>
+(() => {
+  const key = 'anna-revva-theme';
+  const toggle = document.getElementById('theme-toggle');
+  const saved = localStorage.getItem(key) || localStorage.getItem('portfolio-theme');
+  const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  const moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>';
+  const sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
+  const updateToggle = (isDark) => {
+    toggle.innerHTML = isDark ? sun : moon;
+    toggle.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
+  };
+  updateToggle(dark);
+  toggle.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') !== 'dark';
+    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+    localStorage.setItem(key, next ? 'dark' : 'light');
+    updateToggle(next);
+  });
+})();
+</script>
+
     <script async src="https://events.framer.com/script?v=2" data-fid="d3c9c59bfd7f882cd336ee84aa606a93ff6be0131280b3b8d19b21603dc4259e" data-no-nt></script>
     <!-- Start of bodyStart -->
     
